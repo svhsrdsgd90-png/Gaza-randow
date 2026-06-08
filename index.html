@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iran Food Random</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;500;700&display=swap');
+
+body{
+  margin:0;
+  font-family:Vazirmatn;
+  background: radial-gradient(circle at top,#1b5cff,#06122e);
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:white;
+}
+
+.container{
+  width:92%;
+  max-width:420px;
+  padding:20px;
+  border-radius:25px;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  border:1px solid rgba(255,255,255,0.15);
+  box-shadow:0 20px 60px rgba(0,0,0,0.4);
+  text-align:center;
+}
+
+h1{
+  font-size:18px;
+  margin-bottom:10px;
+  opacity:0.9;
+}
+
+.buttons{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+
+button{
+  width:48%;
+  padding:10px;
+  margin:5px 0;
+  border-radius:14px;
+  border:none;
+  cursor:pointer;
+  background:rgba(255,255,255,0.12);
+  color:white;
+  font-weight:500;
+  transition:0.2s;
+}
+
+button:hover{
+  background:rgba(255,255,255,0.25);
+  transform:scale(1.02);
+}
+
+.result{
+  margin-top:18px;
+  padding:18px;
+  border-radius:18px;
+  background:rgba(0,0,0,0.25);
+  backdrop-filter: blur(15px);
+  min-height:80px;
+  direction:rtl;
+}
+
+.name{
+  font-size:20px;
+  font-weight:700;
+  margin-bottom:8px;
+}
+
+.desc{
+  font-size:13px;
+  opacity:0.85;
+  line-height:1.6;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>🍛 غذای ایرانی رندوم</h1>
+
+  <div class="buttons">
+    <button onclick="randomFood()">🎲 غذای رندوم</button>
+    <button onclick="onlySimple()">🍽 ساده‌تر</button>
+    <button onclick="onlyHeavy()">🔥 سنگین</button>
+    <button onclick="onlyFast()">⚡ سریع</button>
+  </div>
+
+  <div class="result" id="result">
+    <div class="name">دکمه را بزن 👆</div>
+    <div class="desc">یک غذا به‌صورت رندوم نمایش داده می‌شود.</div>
+  </div>
+</div>
+
+<script>
+const foods = [
+  {name:"قورمه سبزی",type:"heavy",desc:"خورشت اصیل ایرانی با سبزی و گوشت"},
+  {name:"قیمه",type:"heavy",desc:"خورشت لپه با سیب‌زمینی"},
+  {name:"قیمه سیب زمینی",type:"heavy",desc:"مدل معروف با سیب‌زمینی خلالی"},
+  {name:"زرشک پلو با مرغ",type:"heavy",desc:"برنج زعفرانی با مرغ و زرشک"},
+  {name:"چلو کباب کوبیده",type:"heavy",desc:"کباب گوشت چرخ‌کرده"},
+  {name:"جوجه کباب",type:"heavy",desc:"مرغ زعفرانی گریل شده"},
+  {name:"چلو گوشت",type:"heavy",desc:"گوشت نرم با برنج"},
+  {name:"چلو ماهیچه",type:"heavy",desc:"ماهیچه گوسفندی"},
+  {name:"شیشلیک",type:"heavy",desc:"دنده کباب شاندیز"},
+  {name:"دنده کباب",type:"heavy",desc:"گوشت دنده گریل"},
+  {name:"ته‌چین مرغ",type:"heavy",desc:"برنج قالبی زعفرانی"},
+  {name:"باقالی پلو با گوشت",type:"heavy",desc:"برنج شوید و باقالی"},
+  {name:"سبزی پلو با ماهی",type:"heavy",desc:"غذای شب عید"},
+  {name:"لوبیا پلو",type:"heavy",desc:"برنج با لوبیا و گوشت"},
+  {name:"عدس پلو",type:"heavy",desc:"برنج عدس و کشمش"},
+  {name:"ماکارونی ایرانی",type:"heavy",desc:"پاستای خونگی ایرانی"},
+  {name:"کشک بادمجان",type:"medium",desc:"بادمجان با کشک و نعنا داغ"},
+  {name:"میرزا قاسمی",type:"medium",desc:"بادمجان شمالی دودی"},
+  {name:"آش رشته",type:"medium",desc:"آش سنتی ایرانی"},
+  {name:"آش دوغ",type:"medium",desc:"آش ترش اردبیلی"},
+  {name:"آش شله قلمکار",type:"heavy",desc:"آش بسیار سنگین و مجلسی"},
+  {name:"خورشت کرفس",type:"heavy",desc:"خورشت سبزیجاتی"},
+  {name:"خورشت بادمجان",type:"heavy",desc:"خورشت بادمجان سرخ شده"},
+  {name:"خورشت فسنجان",type:"heavy",desc:"گردو و رب انار"},
+  {name:"خورشت آلو",type:"heavy",desc:"خورشت آلو (شیرین یا تر برحسب منطقه)"},
+  {name:"سیب زمینی سرخ کرده",type:"fast",desc:"فست فود ساده"},
+  {name:"نیمرو",type:"fast",desc:"صبحانه سریع"},
+  {name:"املت",type:"fast",desc:"تخم‌مرغ و گوجه"},
+  {name:"کتلت",type:"fast",desc:"سیب‌زمینی و گوشت"},
+  {name:"ساندویچ فلافل",type:"fast",desc:"نخود سرخ شده"},
+  {name:"ساندویچ تخم مرغ",type:"fast",desc:"سریع و ساده"},
+  {name:"نان و پنیر",type:"fast",desc:"صبحانه سنتی"},
+  {name:"دوغ و نان",type:"fast",desc:"ساده و سبک"},
+  {name:"پیتزا ایرانی",type:"medium",desc:"پیتزای خانگی"},
+  {name:"پیتزا پپرونی",type:"medium",desc:"فست فود معروف"},
+  {name:"برگر",type:"medium",desc:"همبرگر کلاسیک"},
+  {name:"هات داگ",type:"fast",desc:"ساندویچ سریع"},
+  {name:"سوپ جو",type:"fast",desc:"سوپ سبک"},
+  {name:"سوپ مرغ",type:"fast",desc:"سوپ خانگی"},
+  {name:"کباب تابه‌ای",type:"medium",desc:"کباب داخل تابه"},
+  {name:"جگر",type:"medium",desc:"جگر گوسفندی"},
+  {name:"دل و قلوه",type:"medium",desc:"غذای سنتی"},
+  {name:"کله پاچه",type:"heavy",desc:"غذای سنگین صبحگاهی"},
+  {name:"دیزی",type:"heavy",desc:"آبگوشت سنتی"},
+  {name:"آبگوشت",type:"heavy",desc:"گوشت و نخود"},
+  {name:"گوجه کبابی",type:"fast",desc:"کنار غذا"},
+  {name:"سیب زمینی آبپز",type:"fast",desc:"ساده و سبک"},
+  {name:"سالاد شیرازی",type:"fast",desc:"خیار و گوجه"},
+  {name:"سالاد فصل",type:"fast",desc:"سبزیجات تازه"},
+  {name:"خوراک مرغ",type:"medium",desc:"مرغ ساده"},
+  {name:"خوراک گوشت",type:"medium",desc:"گوشت تفت داده"},
+  {name:"خوراک لوبیا",type:"fast",desc:"ساده و مقوی"},
+  {name:"خوراک عدس",type:"fast",desc:"عدس پخته"},
+  {name:"پلو ساده",type:"fast",desc:"برنج سفید"},
+  {name:"برنج و کره",type:"fast",desc:"ساده و خوشمزه"},
+  {name:"سیب زمینی تنوری",type:"fast",desc:"فر یا ذغال"},
+  {name:"مرغ سوخاری",type:"medium",desc:"کریسپی"},
+  {name:"پاستا ایرانی",type:"medium",desc:"پاستا خانگی"},
+  {name:"لازانیا",type:"medium",desc:"غذای فر"},
+  {name:"دلمه برگ مو",type:"medium",desc:"برگ مو پر شده"},
+  {name:"دلمه فلفل",type:"medium",desc:"فلفل پر شده"},
+  {name:"خوراک سبزیجات",type:"fast",desc:"سبک گیاهی"},
+  {name:"خوراک بادمجان",type:"fast",desc:"بادمجان ساده"}
+];
+
+function pick(list){
+  return list[Math.floor(Math.random()*list.length)];
+}
+
+function show(food){
+  document.getElementById("result").innerHTML =
+    `<div class="name">${food.name}</div><div class="desc">${food.desc}</div>`;
+}
+
+function randomFood(){
+  show(pick(foods));
+}
+
+// ساده‌تر: نشان دادن گزینه‌های سریع یا متوسط
+function onlySimple(){
+  const list = foods.filter(f => f.type === "fast" || f.type === "medium");
+  show(pick(list));
+}
+
+function onlyHeavy(){
+  show(pick(foods.filter(f=>f.type==="heavy")));
+}
+
+function onlyFast(){
+  show(pick(foods.filter(f=>f.type==="fast")));
+}
+</script>
+
+</body>
+</html>
